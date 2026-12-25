@@ -1,0 +1,111 @@
+#!/bin/sh /etc/rc.common
+# Copyright (c) 2025 Gxxkx
+# Host Updater service management for OpenWrt 25.12
+
+START=99
+STOP=10
+USE_PROCD=1
+
+PROG=/usr/bin/hostupdater
+CRONTAB=/etc/crontabs/root
+CRON_BEGIN="# BEGIN hostupdater managed block"
+CRON_END="# END hostupdater managed block"
+
+reload_cron() {
+	[ -x /etc/init.d/cron ] || return 0
+	if pidof crond >/dev/null 2>&1; then
+		/etc/init.d/cron reload >/dev/null 2>&1 || killall -HUP crond >/dev/null 2>&1
+	elif grep -qF "$CRON_BEGIN" "$CRONTAB" 2>/dev/null; then
+		# Some first-boot setups have cron enabled but not yet started.
+		# Start it when a hostupdater job actually exists.
+		/etc/init.d/cron enable >/dev/null 2>&1
+		/etc/init.d/cron start >/dev/null 2>&1
+	fi
+}
+
+# Rewrite only our marked block; all unrelated cron entries are preserved.
+rewrite_crontab() {
+	local job="$1" tmp="$CRONTAB.hostupdater.$$"
+	mkdir -p "${CRONTAB%/*}" || return 1
+	[ -f "$CRONTAB" ] || : > "$CRONTAB"
+	awk -v begin="$CRON_BEGIN" -v end="$CRON_END" -v job="$job" '
+	$0 == begin { skip = 1; next }
+	$0 == end { skip = 0; next }
+	skip { next }
+	{ print }
+	END {
+		if (job != "") {
+			print begin
+			print job
+			print end
+		}
+	}' "$CRONTAB" > "$tmp" || {
+		rm -f "$tmp"
+		return 1
+	}
+	chmod 600 "$tmp"
+	if mv -f "$tmp" "$CRONTAB"; then
+		reload_cron
+		return 0
+	fi
+	rm -f "$tmp"
+	return 1
+}
+
+start_service() {
+	local enabled interval
+	config_load hostupdater
+	config_get_bool enabled main enabled 0
+	config_get interval main interval 1
+	if [ "$enabled" -ne 1 ]; then
+		rewrite_crontab ""
+		return 0
+	fi
+	case "$interval" in
+		''|*[!0-9]*) interval=1 ;;
+	esac
+	[ "$interval" -ge 1 ] 2>/dev/null || interval=1
+	[ "$interval" -le 24 ] 2>/dev/null || interval=24
+	if rewrite_crontab "0 */$interval * * * $PROG update"; then
+		# Keep the stock cron service enabled whenever automatic updates are on.
+		[ -x /etc/init.d/cron ] && /etc/init.d/cron enable >/dev/null 2>&1
+	fi
+}
+
+stop_service() {
+	rewrite_crontab ""
+}
+
+reload_service() {
+	start_service
+}
+
+service_triggers() {
+	procd_add_reload_trigger "hostupdater"
+}
+
+status() {
+	local enabled interval
+	config_load hostupdater
+	config_get_bool enabled main enabled 0
+	config_get interval main interval 1
+	case "$interval" in
+		''|*[!0-9]*) interval=1 ;;
+	esac
+	[ "$interval" -ge 1 ] 2>/dev/null || interval=1
+	[ "$interval" -le 24 ] 2>/dev/null || interval=24
+	if [ "$enabled" -eq 1 ]; then
+		echo "Host Updater 自动更新已启用（每 ${interval} 小时）"
+		if ! grep -qF "$CRON_BEGIN" "$CRONTAB" 2>/dev/null ||
+		   ! grep -qF "0 */$interval * * * $PROG update" "$CRONTAB" 2>/dev/null; then
+			echo "定时任务尚未应用，请运行 /etc/init.d/hostupdater restart"
+		elif [ -x /etc/init.d/cron ] && ! pidof crond >/dev/null 2>&1; then
+			echo "定时任务已配置，但 cron 服务尚未运行"
+		else
+			echo "定时任务已配置并生效"
+		fi
+	else
+		echo "Host Updater 自动更新已禁用"
+	fi
+	"$PROG" status
+}

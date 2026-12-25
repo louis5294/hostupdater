@@ -1,0 +1,39 @@
+{
+	"luci-app-hostupdater": {
+		"description": "Grant access to Host Updater",
+		"read": {
+			"ubus": {
+				"file": [ "read", "stat" ]
+			},
+			"uci": [ "hostupdater" ],
+            "file": {
+                "/etc/hosts": [ "read", "list" ],
+                "/tmp/hosts": [ "read", "list" ],
+                "/etc/hostupdater/sources.conf": [ "read", "list" ],
+                "/etc/hostupdater/manual.hosts": [ "read", "list" ],
+                "/etc/hostupdater/backup/hosts.original": [ "read", "list" ],
+                "/var/log/hostupdater.log": [ "read", "list" ],
+                "/tmp/log/hostupdater.log": [ "read", "list" ]
+			}
+		},
+		"write": {
+			"uci": [ "hostupdater" ],
+			"file": {
+				"/usr/bin/hostupdater update": [ "exec" ],
+				"/usr/bin/hostupdater update-source *": [ "exec" ],
+				"/usr/bin/hostupdater source-add *": [ "exec" ],
+				"/usr/bin/hostupdater source-toggle *": [ "exec" ],
+                "/usr/bin/hostupdater source-remove *": [ "exec" ],
+                "/usr/bin/hostupdater show-hosts": [ "exec" ],
+                "/usr/bin/hostupdater show-log": [ "exec" ],
+                "/usr/bin/hostupdater clear-log": [ "exec" ],
+                "/usr/bin/hostupdater log-message *": [ "exec" ],
+                "/usr/bin/hostupdater host-list": [ "exec" ],
+                "/usr/bin/hostupdater host-add *": [ "exec" ],
+                "/usr/bin/hostupdater host-remove *": [ "exec" ],
+                "/usr/bin/hostupdater backup": [ "exec" ],
+				"/usr/bin/hostupdater restore": [ "exec" ]
+			}
+		}
+	}
+}

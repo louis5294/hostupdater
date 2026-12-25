@@ -1,0 +1,30 @@
+# Node.js test dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local build output and staging artifacts
+build_dir/
+staging_dir/
+bin/
+dl/
+feeds/
+.config
+.config.old
+*.tar.gz
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local logs and environment files
+*.log
+.env
+.env.*

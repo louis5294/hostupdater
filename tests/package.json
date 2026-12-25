@@ -1,0 +1,17 @@
+{
+  "name": "hostupdater-openwrt-tests",
+  "version": "1.2.0-r7",
+  "private": true,
+  "description": "Offline jsdom regression tests for Host Updater for OpenWrt 25.12",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test-r6-native-rerender.cjs && node test-r7.cjs",
+    "check:js": "node --check ../files/www/luci-static/resources/view/hostupdater.js"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
