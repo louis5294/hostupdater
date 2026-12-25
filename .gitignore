@@ -8,7 +8,6 @@ pnpm-debug.log*
 # Local build output and staging artifacts
 build_dir/
 staging_dir/
-bin/
 dl/
 feeds/
 .config
