@@ -279,8 +279,7 @@ sh -n files/etc/init.d/hostupdater
 
 - 当前版本变更：[CHANGELOG.md](CHANGELOG.md) · [v1.2.0-r7 发布说明](docs/releases/v1.2.0-r7.md)
 - 如何建立 GitHub 仓库、发布 Release 与核对校验值：[发布指南](docs/PUBLISHING.md)
-- 原始 Host Updater 1.0.0 与 Copyright (c) 2025 Gxxkx 保留在 [LICENSE](LICENSE) 中；本项目按同一 MIT 许可证分发。发布仓库时应保留该版权声明与许可证全文。
-
+- 原始 Host Updater 1.0.0 与 Copyright (c) 2025 Gxxkx 保留在 [LICENSE](LICENSE) 中；本项目按同一 MIT 许可证分发。
 <div align="center">
 
 **如果这个适配版帮你管好了路由器上的 hosts，欢迎在 GitHub 点一个 ⭐。**
